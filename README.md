@@ -20,7 +20,7 @@ Historical programming and cybersecurity exercises from my college participation
 
 ## Archive status
 
-The programming files are historical source files from the supplied archive, not newly developed or production-ready software. They have not been executed or tested for this release. Some contain unsafe or outdated patterns (including `gets` in C) and incomplete input validation. The CTF summaries are newly written from historical notes; they are not original full write-ups. No claims of competition ranking or professional security certification are made.
+The programming files are historical source files from the older archive, not newly developed or production-ready software. They have not been executed or tested for this release. Some contain unsafe or outdated patterns (including `gets` in C) and incomplete input validation.
 
 ## Responsible use and attribution
 
