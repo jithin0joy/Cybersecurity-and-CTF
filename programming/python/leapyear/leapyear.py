@@ -1,1 +1,0 @@
-exec('leap1 = lambda x=int(input()): (x % 4 == 0 and x % 100 != 0) or x % 400 == 0; print(leap1())')
