@@ -1,0 +1,111 @@
+# Buggy-PHP
+
+visiting the site [historical URL removed] is an html page. Trying the Inspect Element tool I found a comment saying  `<!-- TRY /?source -->` which when I used with the URL `[historical URL removed]` took me to the source code containing the php code:
+
+This part showed me that the flag is in the file flag.php and can be extracted from this page itself.
+```
+<?php 
+include 'flag.php'; // <-- $flag is here :)
+if (isset($_GET['source'])) {
+show_source("index.php");
+exit();
+}
+?>
+```
+This code tells us that the $_GET global variable has two inputs that can be given in the URL which is given to 'B' and '𝖠'. 
+```
+<?php
+$web = $_GET['B'];
+if (is_numeric($web)) {
+if (strlen($web) < 4) {
+if ($web > 10000) {
+if (isset($_GET['𝖠'])) {
+echo ('<div class="w3-panel w3-green"><h3>Correct</h3><p>You solved it ! You surely deserve a flag. <br/> Here it is <br/><b><code>' . $flag . '</code></b></p></div>');} 
+else {
+echo ('<div class="w3-panel w3-red"><h3>Wrong!</h3><p>Nahh. I did not get any "𝖠".</p></div>');}}
+else {
+echo ('<div class="w3-panel w3-red"><h3>Wrong!</h3><p>You\'re really close :) </p></div>');}} 
+else {
+echo ('<div class="w3-panel w3-red"><h3>Wrong!</h3><p>Nice !!! Near But Far</p></div>');}}
+else {
+echo ('<div class="w3-panel w3-red"><h3>Wrong!</h3><p>Life is not that easy dude !</p></div>');
+}
+?>
+```
+
+## First Part of the Challenge
+Considering the first variable $_GET['B'] is stored in $web variable which is checked if its a number using is_numeric($web) and a total length of only 3 digits strlen($web) < 4 whose value should be greater than 10000. 
+
+is_numeric() function can accept any number of digits, optional decimal part and optional exponential part. 
+> **Ref:**`[historical URL removed]`
+>  **Ref:**`[historical URL removed]`; (PHP Floats Section) 
+
+I understood that using e in php means e^x. So considering to only have 3 digits led me to the numbers: 
+* 1e1
+* 2e2
+* 3e3
+* 4e4
+* 5e5
+* 6e6
+* 7e7
+* 8e8
+* 9e9
+Out of which anything from 4e4 to 9e9 is accepted by the functions is_numeric() and are less than 4 digits whose value is greater than 10000.
+
+## Second Part of the Challenge
+
+Now, for the final part the $_GET['𝖠'] variable took me more than a few tries to reach the answer. I tried submitting `[historical URL removed]` to the URL and it kept showing me the else part of the function **Nahh. I did not get any "𝖠".**
+
+I tried copy pasting the function and executing it in a different file:
+```
+<html>
+<body>
+<?php
+$_GET['B'] = '9e9';
+$_GET['A'] = 2;
+$web = $_GET['B'];
+
+if (is_numeric($web)) {
+if (strlen($web) < 4){
+if ($web > 10000) {
+if (isset($_GET['𝖠'])) {
+echo "Found Flag"; } 
+else{
+echo "Nahh. I did not get any '𝖠'."; }
+}}}
+?> 
+</body>
+</html>
+```
+The output was always **Nahh. I did not get any '𝖠'.** No matter what value I gave it world never evaluate isset($_GET['𝖠']) to true.
+
+Then I tried to write my own code of the above part:
+```
+<html>
+<body>
+
+<?php
+
+$_GET['B'] = '9e9';
+$_GET['A'] = 2;
+$web = $_GET['B'];
+
+if (is_numeric($web)) 
+{ if (strlen($web) < 4)
+{ if ($web > 10000) 
+{if (isset($_GET['A'])) 
+{ echo "Found Flag";} 
+else
+{ echo "Nahh. I did not get any '𝖠'.";}
+}}}
+?> 
+</body>
+</html>
+```
+But this time I was surprised to find the output as **Found Flag**.
+
+So I started comparing letter to letter between the two codes and found the only difference between the two was the letter A. One was the '𝖠' that was copied from the source code and the other 'A' which I typed and yipee!! that was the problem. The hint in the task: *Are you sure its an A?* finally struck.
+
+I tried a unicode converter to check if both are different and found that '𝖠' in the source code gave the value U+1D5A0 while the 'A' I typed gave the value U+0041 (which have different UTF-8 encoding). So, I copied the '𝖠' in the source code to the URl and gave it a value `[historical URL removed]` and found thee flag!!
+
+### inctfj{l1f3_1s_e4sy_w1th_PHP}

@@ -1,0 +1,14 @@
+inspecting the source code, i went to the debugger and found directories named js and vendor
+inside the js folder, in main.js found the first part of the flag.
+
+inctfj{7his_
+
+went to style editor, browsed through them and ffound main.css in which the second part of the flag was found
+
+15_a_warm_up
+
+and at the end of the html file the thrid part of the flag was found commented
+_challenge}
+
+
+flag: inctfj{7his_15_a_warm_up_challenge}

@@ -1,0 +1,35 @@
+# Over the shark
+## Description
+Downloaded a zip file from the link `[historical URL removed] d7IMEAxTSN/view?usp=sharing` which is password locked and inside a file of the format .pcapng is present.
+
+## Initial Analysis
+I tried to read the hexdump of the zip folder, and found nothing unusual. So I had to crack the zip folder using frcackzip by bruteforcing the folder 
+```
+$ fcrackzip -v -b -u Overtheshark.zip
+found file 'Challenge1.pcapng', (size cp/uc   2242/  6380, flags 9, chk a433)
+checking pw aab+t~                                  
+checking pw aad{N~                                  
+
+PASSWORD FOUND!!!!: pw == aad{N~
+```
+and found that the password was **aad{N~**
+Thus i gained access into the zip folder, 
+```
+$ unzip -p aad{N~ Overtheshark.zip 
+```
+upon unzippping the fie a Challenge1.pcapng file was extracted.
+## Further Analysis
+I understood that .pcapng was a pcap file that could only be opened in a wireshark, and opened the file in it. I examined **protocol hierarchy** and found that there is an html form URL encoded, hence I exported the html objects and checked its file and found that it was an ascii text. reading the file using cat command gave me the flag as
+```
+flag=actf{wireshark_isn't_so_bad_huh-a9d8g99ikdf}
+```
+## Flag
+actf{wireshark_isn't_so_bad_huh-a9d8g99ikdf}
+
+## References
+* [historical URL removed]
+* [historical URL removed]
+* [historical URL removed]
+
+
+

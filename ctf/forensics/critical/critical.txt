@@ -1,0 +1,112 @@
+# Critical
+## Description
+Downloaded a zip file named **Critical.zip** from the link `[historical URL removed]` which is password locked and inside a file of the format .png is present.
+
+## Initial Analysis
+I tried to read the hexdump of the zip folder, and found nothing unusual. So I had to crack the zip folder using frcackzip by dictionary method giving the wordlist rockyou.txt  
+```
+$ fcrackzip -v -D -u -p rockyou.txt Critical.zip
+found file 'critical.png', (size cp/uc 101031/101306, flags 9, chk bc3a)
+checking pw buday1                                  
+
+PASSWORD FOUND!!!!: pw == pass0001                 
+```
+and found that the password was **pass0001**
+Thus I gained access into the zip folder, 
+```
+$ unzip -p pass0001 Critical.zip 
+```
+upon unzippping the fie a critical.png file was extracted.
+## Further Analysis
+I understood that .png was a image file with lossless compression, and trying to open the file yielded the result that it was unable to understand the file format. So I had to check if the png file was of the correct way by using the command pngcheck.
+```
+$ pngcheck critical.png
+critical.png  this is neither a PNG or JNG image nor a MNG stream
+ERROR: critical.png
+```
+Thus, now I had to check the hex dump of the file.
+```
+$ xxd critical.png | head -10
+00000000: 9950 6e47 0d0a 1a0a 0000 000d 4944 4852  .PnG........IDHR                                                                                          
+00000010: 0000 015a 0000 015a 0806 0000 005f 5195  ...Z...Z....._Q.                                                                                          
+00000020: 7600 0021 947a 5458 7452 6177 2070 726f  v..!.zTXtRaw pro                                                                                          
+00000030: 6669 6c65 2074 7970 6520 6578 6966 0000  file type exif..                                                                                          
+00000040: 78da ad9b 69b2 5c29 9285 ffb3 8a5e 02e0  x...i.\).....^..                                                                                          
+00000050: 8ccb 6134 eb1d f4f2 fb3b 4448 4a29 b3ca  ..a4.....;DHJ)..                                                                                          
+00000060: acda 5a2f 532f 14c3 bd80 bb9f c121 dcf9  ..Z/S/.......!..                                                                                          
+00000070: 9fff beee bff8 536b 8a2e e5da 4a2f c5f3  ......Sk....J/..                                                                                          
+00000080: 27f5 d4e3 e041 f39f 3f9f dfc1 a7f7 f7fb  '....A..?.......                                                                                          
+00000090: 93c7 f751 f8fd 79f7 f385 c86f e3b7 7d5e  ...Q..y....o..}^   
+```
+and found that the png file magic header was wrong and corrected it to **89 50 4e 47** and the critical chunk **IDHR** was named wrong as IDHR. Thus I corrected it in a hexedit and now the hex dump looked like:
+```
+$ xxd critical.png | head -10                                                                                                         
+00000000: 8950 4e47 0d0a 1a0a 0000 000d 4948 4452  .PNG........IHDR                                                                                          
+00000010: 0000 015a 0000 015a 0806 0000 005f 5195  ...Z...Z....._Q.                                                                                          
+00000020: 7600 0021 947a 5458 7452 6177 2070 726f  v..!.zTXtRaw pro                                                                                          
+00000030: 6669 6c65 2074 7970 6520 6578 6966 0000  file type exif..                                                                                          
+00000040: 78da ad9b 69b2 5c29 9285 ffb3 8a5e 02e0  x...i.\).....^..                                                                                          
+00000050: 8ccb 6134 eb1d f4f2 fb3b 4448 4a29 b3ca  ..a4.....;DHJ)..                                                                                          
+00000060: acda 5a2f 532f 14c3 bd80 bb9f c121 dcf9  ..Z/S/.......!..
+00000070: 9fff beee bff8 536b 8a2e e5da 4a2f c5f3  ......Sk....J/..
+00000080: 27f5 d4e3 e041 f39f 3f9f dfc1 a7f7 f7fb  '....A..?.......
+00000090: 93c7 f751 f8fd 79f7 f385 c86f e3b7 7d5e  ...Q..y....o..}^
+
+```
+Now, trying to open the file still told me it was unable to display because it contains errors. Thus I retried the command pngcheck and found
+```
+$ pngcheck -v critical.png 
+File: critical.png (101306 bytes)
+  chunk IHDR at offset 0x0000c, length 13
+    346 x 346 image, 32-bit RGB+alpha, non-interlaced
+  chunk zTXt at offset 0x00025, length 8596, keyword: Raw profile type exif
+  chunk iCCP at offset 0x021c5, length 388
+    profile name = ICC profile, compression method = 0 (deflate)
+    compressed profile = 375 bytes
+  chunk bKgD at offset 0x02355, length 6:  illegal reserved-bit-set chunk
+ERRORS DETECTED in critical.png
+```
+Now, I knew that it was errors in the critical chunks, thus I had to correct it using hexedit, and kept correcting these chunks(repeating the process above) until it said:
+```
+$ pngcheck -v critical.png 
+File: critical.png (101306 bytes)                                                                                                                            
+  chunk IHDR at offset 0x0000c, length 13                                                                                                                    
+    346 x 346 image, 32-bit RGB+alpha, non-interlaced                                                                                                        
+  chunk zTXt at offset 0x00025, length 8596, keyword: Raw profile type exif                                                                                  
+  chunk iCCP at offset 0x021c5, length 388                                                                                                                   
+    profile name = ICC profile, compression method = 0 (deflate)                                                                                             
+    compressed profile = 375 bytes
+  chunk bKGD at offset 0x02355, length 6
+    red = 0x00ff, green = 0x00ff, blue = 0x00ff
+  chunk pHYs at offset 0x02367, length 9: 11811x11811 pixels/meter (300 dpi)
+  chunk tIME at offset 0x0237c, length 7: 21 Oct 2019 13:02:12 UTC
+  chunk IDAT at offset 0x0238f, length 8192
+    zlib: deflated, 32K window, maximum compression
+  chunk IDAT at offset 0x0439b, length 8192
+  chunk IDAT at offset 0x063a7, length 8192
+  chunk IDAT at offset 0x083b3, length 8192
+  chunk IDAT at offset 0x0a3bf, length 8192
+  chunk IDAT at offset 0x0c3cb, length 8192
+  chunk IDAT at offset 0x0e3d7, length 8192
+  chunk IDAT at offset 0x103e3, length 8192
+  chunk IDAT at offset 0x123ef, length 8192
+  chunk IDAT at offset 0x143fb, length 8192
+  chunk IDAT at offset 0x16407, length 8192
+  chunk IDAT at offset 0x18413, length 1939
+  chunk IEND at offset 0x18bb2, length 0
+No errors detected in critical.png (19 chunks, 78.8% compression).
+```
+Finally giving me the image with the flag:
+>inctf{correcting_all_chunks_gives_the_image}
+
+## Flag
+**inctf{correcting_all_chunks_gives_the_image}**
+
+## References
+* [historical URL removed]
+* [historical URL removed]
+* [historical URL removed]
+* [historical URL removed]
+
+
+

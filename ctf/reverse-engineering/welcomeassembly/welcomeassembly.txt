@@ -1,0 +1,95 @@
+# Welcome to Assembly
+
+## Description
+
+An assembly code is given in which the value in `DWORD PTR [ebp+0x8]` is **0x76** is given. We should find the value in register `eax` just before the program terminates.
+The program given:
+```
+.intel_syntax noprefix
+.bits 32
+.global asm1
+asm1:
+	push ebp
+	mov	ebp,esp
+	cmp	DWORD PTR [ebp+0x8],0x98
+	jg 	part_a	
+	cmp	DWORD PTR [ebp+0x8],0x8
+	jne	part_b
+	mov	eax,DWORD PTR [ebp+0x8]
+	add	eax,0x3
+	jmp	part_d
+part_a:
+	cmp	DWORD PTR [ebp+0x8],0x16
+	jne	part_c
+	mov	eax,DWORD PTR [ebp+0x8]
+	sub	eax,0x3
+	jmp	part_d
+part_b:
+	mov	eax,DWORD PTR [ebp+0x8]
+	sub	eax,0x3
+	jmp	part_d
+	cmp	DWORD PTR [ebp+0x8],0xbc
+	jne	part_c
+	mov	eax,DWORD PTR [ebp+0x8]
+	sub	eax,0x3
+	jmp	part_d
+part_c:
+	mov	eax,DWORD PTR [ebp+0x8]
+	add	eax,0x3
+part_d:
+	pop	ebp
+	ret
+```
+
+## Initial Analysis
+
+I went through the code and upon inspection found that there are four calls: 
+**part_a:**
+```
+    cmp	DWORD PTR [ebp+0x8],0x16
+	jne	part_c
+	mov	eax,DWORD PTR [ebp+0x8]
+	sub	eax,0x3
+	jmp	part_d
+```
+**part_b:**
+```
+    mov	eax,DWORD PTR [ebp+0x8]
+	sub	eax,0x3
+	jmp	part_d
+	cmp	DWORD PTR [ebp+0x8],0xbc
+	jne	part_c
+	mov	eax,DWORD PTR [ebp+0x8]
+	sub	eax,0x3
+	jmp	part_d
+```
+**part_c:**
+```
+    mov	eax,DWORD PTR [ebp+0x8]
+	add	eax,0x3
+```
+**part_d:*
+```
+    pop	ebp
+	ret
+```
+The execution starts from the `asm1` part until a direct jump statement is called to part_d to which the program terminates.
+
+## Further Analysis
+
+The execution starting from `asm1:` first creates a stack and then compares value of **DWORD PTR [ebp+0x8]** and 0x98. We know that the value of **DWORD PTR [ebp+0x8]** is 0x76 which is decimal equivalent of 118 and the value 0x98 is 152. Thus `cmp 118,152` does the comparison and the next jg is a conditional jump statement which is equated to false, thus it wont jump to part_a.
+
+The nxt cmp is between **DWORD PTR [ebp+0x8],0x8**. Here the decimal equivalent is: cmp 118, 8 which is then followed by a conditional jump statement `jne` which is equated to true as both are not eqal, thus it jumps to part_b.
+
+In **part_b:**, **DWORD PTR [ebp+0x8]** is moved to eax register. And the next line subtracts 0x3 from the value in eax and stores in it.Thus, 118 - 5 = 115; Then a jmp statement is called to **part_d**. Thus changing the execution to the next call, upon which the proggrame terminates.
+
+Thus the final value in eax was 115, the hexadecimal value of 115 if **0x73**.
+
+## Flag
+
+flag{0x73}
+
+## References
+
+* [historical URL removed]
+* [historical URL removed]
